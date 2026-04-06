@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkyPulse — Weather Forecast</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">☁</span>
+        <span class="logo-text">SkyPulse</span>
+      </div>
+      <nav class="nav">
+        <a href="#">Today</a>
+        <a href="#">Hourly</a>
+        <a href="#">7-Day</a>
+        <a href="#">Map</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO / SEARCH -->
+  <section class="hero">
+    <p class="hero-sub">Live weather · Powered by WeatherAPI</p>
+    <h1 class="hero-title">Where are you headed?</h1>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search city, zip code or airport..." id="searchInput" autocomplete="off"/>
+      <button class="search-btn" onclick="loadWeather()">Search</button>
+    </div>
+    <div class="quick-cities">
+      <span>Quick search:</span>
+      <button onclick="setCity('London')">London</button>
+      <button onclick="setCity('New York')">New York</button>
+      <button onclick="setCity('Tokyo')">Tokyo</button>
+      <button onclick="setCity('Mumbai')">Mumbai</button>
+      <button onclick="setCity('Sydney')">Sydney</button>
+    </div>
+  </section>
+
+  <!-- WEATHER DISPLAY -->
+  <main class="main-content" id="weatherDisplay" style="display:none;">
+
+    <!-- CURRENT WEATHER CARD -->
+    <div class="weather-card current-card">
+      <div class="card-top">
+        <div class="city-info">
+          <div class="day-night-badge" id="isDay">Day</div>
+          <h2 class="city-name" id="cityName">—</h2>
+          <p class="region-tz" id="region">—</p>
+          <p class="date-time" id="localtime">—</p>
+          <p class="timezone-id" id="timezone">—</p>
+          <span class="condition-badge" id="condition">—</span>
+        </div>
+        <div class="weather-icon-wrap">
+          <div class="weather-icon" id="weatherIcon"></div>
+          <div class="last-updated-label">Updated: <span id="lastUpdated">—</span></div>
+        </div>
+      </div>
+
+      <!-- TEMPERATURE ROW -->
+      <div class="temp-row">
+        <div class="temp-block">
+          <span class="temp-big" id="temperature">—</span>
+          <div class="temp-both">
+            <span class="temp-f-val" id="tempF">—</span>
+            <span class="temp-divider"> / </span>
+            <span class="temp-label">Celsius above</span>
+          </div>
+        </div>
+        <div class="feels-block">
+          <span class="feels-label">Feels Like</span>
+          <span class="feels-val" id="feelsLike">—</span>
+          <span class="feels-f" id="feelsLikeF">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- WIND & ATMOSPHERE -->
+    <div class="panel-label">🌬️ Wind &amp; Atmosphere</div>
+    <div class="stats-panel">
+      <div class="stat-box">
+        <span class="sb-icon">💧</span>
+        <span class="sb-label">Humidity</span>
+        <span class="sb-val" id="humidity">—</span>
+      </div>
+      <div class="stat-box">
+        <span class="sb-icon">🌀</span>
+        <span class="sb-label">Wind Speed</span>
+        <span class="sb-val" id="wind">—</span>
+      </div>
+      <div class="stat-box">
+        <span class="sb-icon">💨</span>
+        <span class="sb-label">Wind Gust</span>
+        <span class="sb-val" id="windGust">—</span>
+      </div>
+      <div class="stat-box">
+        <span class="sb-icon">🧭</span>
+        <span class="sb-label">Wind Direction</span>
+        <span class="sb-val" id="windDir">—</span>
+      </div>
+      <div class="stat-box">
+        <span class="sb-icon">📊</span>
+        <span class="sb-label">Pressure</span>
+        <span class="sb-val" id="pressure">—</span>
+      </div>
+      <div class="stat-box">
+        <span class="sb-icon">👁️</span>
+        <span class="sb-label">Visibility</span>
+        <span class="sb-val" id="visibility">—</span>
+      </div>
+    </div>
+
+    <!-- SKY & PRECIPITATION -->
+    <div class="panel-label">🌧️ Sky &amp; Precipitation</div>
+    <div class="stats-panel">
+      <div class="stat-box">
+        <span class="sb-icon">☁️</span>
+        <span class="sb-label">Cloud Cover</span>
+        <span class="sb-val" id="cloud">—</span>
+      </div>
+      <div class="stat-box">
+        <span class="sb-icon">🌧️</span>
+        <span class="sb-label">Precipitation</span>
+        <span class="sb-val" id="rainChance">—</span>
+      </div>
+      <div class="stat-box">
+        <span class="sb-icon">🌡️</span>
+        <span class="sb-label">Dew Point</span>
+        <span class="sb-val" id="dewpoint">—</span>
+      </div>
+      <div class="stat-box">
+        <span class="sb-icon">🔆</span>
+        <span class="sb-label">UV Index</span>
+        <span class="sb-val" id="uvIndex">—</span>
+      </div>
+      <div class="stat-box">
+        <span class="sb-icon">🔥</span>
+        <span class="sb-label">Heat Index</span>
+        <span class="sb-val" id="heatIndex">—</span>
+      </div>
+      <div class="stat-box">
+        <span class="sb-icon">🥶</span>
+        <span class="sb-label">Wind Chill</span>
+        <span class="sb-val" id="windChill">—</span>
+      </div>
+    </div>
+
+    <!-- LOCATION DETAILS -->
+    <div class="panel-label">📍 Location Details</div>
+    <div class="location-card">
+      <div class="loc-row">
+        <div class="loc-item">
+          <span class="loc-label">Country</span>
+          <span class="loc-val" id="country">—</span>
+        </div>
+        <div class="loc-item">
+          <span class="loc-label">Region / State</span>
+          <span class="loc-val" id="regionFull">—</span>
+        </div>
+        <div class="loc-item">
+          <span class="loc-label">Timezone</span>
+          <span class="loc-val" id="timezoneDetail">—</span>
+        </div>
+        <div class="loc-item">
+          <span class="loc-label">Coordinates</span>
+          <span class="loc-val" id="coords">—</span>
+        </div>
+        <div class="loc-item">
+          <span class="loc-label">Local Time</span>
+          <span class="loc-val" id="localtimeFull">—</span>
+        </div>
+        <div class="loc-item">
+          <span class="loc-label">Data Last Updated</span>
+          <span class="loc-val" id="lastUpdatedFull">—</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- EMPTY STATE -->
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon">🌍</div>
+    <p>Search for any city to see live weather data</p>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">☁ SkyPulse</div>
+      <p class="footer-copy">© 2026 SkyPulse Weather · Data by WeatherAPI · Updates every 15 min</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">API</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
